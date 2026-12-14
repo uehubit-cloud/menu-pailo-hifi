@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7A170F">
+
+  <title>PAÏLO Hifi | Carta Digital</title>
+
+  <style>
+    :root {
+      --bordo: #7A170F;
+      --marfil: #F7F2E5;
+      --texto: #332522;
+      --blanco: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      background: var(--marfil);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--bordo);
+      color: var(--marfil);
+      text-align: center;
+      padding: 48px 20px 40px;
+    }
+
+    .logo {
+      font-size: 38px;
+      font-weight: bold;
+      letter-spacing: 5px;
+    }
+
+    .subtitulo {
+      font-size: 13px;
+      letter-spacing: 4px;
+      margin-top: 10px;
+    }
+
+    .presentacion {
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 38px 22px 25px;
+      text-align: center;
+    }
+
+    .presentacion h1 {
+      color: var(--bordo);
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    .presentacion p {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .categorias {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 20px;
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .categoria {
+      background: var(--bordo);
+      color: var(--marfil);
+      border: 1px solid var(--bordo);
+      padding: 13px 20px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .categoria:hover {
+      background: transparent;
+      color: var(--bordo);
+    }
+
+    .categoria:focus-visible {
+      outline: 3px solid var(--texto);
+      outline-offset: 3px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 25px auto;
+      padding: 0 20px 60px;
+    }
+
+    .mensaje {
+      text-align: center;
+      padding: 30px 15px;
+      line-height: 1.7;
+    }
+
+    .mensaje h2 {
+      color: var(--bordo);
+      margin-bottom: 12px;
+    }
+
+    footer {
+      background: var(--bordo);
+      color: var(--marfil);
+      text-align: center;
+      padding: 22px;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 38px 15px;
+      }
+
+      .logo {
+        font-size: 31px;
+      }
+
+      .presentacion h1 {
+        font-size: 23px;
+      }
+
+      .categoria {
+        width: 100%;
+        max-width: 320px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">PAÏLO</div>
+    <div class="subtitulo">HIFI</div>
+  </header>
+
+  <section class="presentacion">
+    <h1>Nuestra carta</h1>
+    <p>
+      Descubrí nuestra propuesta gastronómica
+      y disfrutá de una experiencia PAÏLO Hifi.
+    </p>
+  </section>
+
+  <nav class="categorias" aria-label="Categorías del menú">
+    <button class="categoria" type="button">SUSHI</button>
+    <button class="categoria" type="button">PLATOS FUERTES</button>
+    <button class="categoria" type="button">COCTELES Y BEBIDAS</button>
+  </nav>
+
+  <main>
+    <section class="mensaje">
+      <h2>Bienvenidos a PAÏLO Hifi</h2>
+      <p>
+        Estamos preparando nuestra carta digital.
+        Muy pronto podrás explorar nuestros platos,
+        ingredientes y bebidas.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    PAÏLO HIFI · CARTA DIGITAL
+  </footer>
+
+</body>
+</html>
