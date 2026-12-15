@@ -496,51 +496,111 @@
       }
       throw new Error("La foto se cargó en Storage, pero no se pudo vincular en imagenes_productos. Revisaremos las columnas de esa tabla. Detalle: " + (lastError?.message || "esquema no compatible"));
     }
-    async function saveProduct(event) {
-      event.preventDefault();
-      setAdminStatus("Guardando producto...");
-      $("saveProductBtn").disabled = true;
+    
+async function saveProduct(event) {
+  event.preventDefault();
+  setAdminStatus("Verificando sesión y permisos...");
+  $("saveProductBtn").disabled = true;
+
+  try {
+    // 1. Comprobar sesión autenticada
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      throw new Error("No existe una sesión autenticada. Cerrá sesión e ingresá nuevamente.");
+    }
+
+    // 2. Comprobar permisos del usuario
+    const { data: roleCheck, error: roleError } =
+      await db.rpc("usuario_tiene_rol", {
+        roles_permitidos: [
+          "propietario",
+          "administrador",
+          "editor"
+        ]
+      });
+
+    console.log("Diagnóstico de sesión:", {
+      sesionActiva: !!session,
+      usuarioId: session.user.id,
+      permisoReconocido: roleCheck,
+      errorPermisos: roleError
+    });
+
+    if (roleError) throw roleError;
+
+    if (roleCheck !== true) {
+      throw new Error("Supabase no reconoce los permisos de este usuario.");
+    }
+
+    // 3. Preparar producto
+    setAdminStatus("Guardando producto...");
+
+    const id = $("productId").value;
+
+    const payload = {
+      categoria_id: $("productCategory").value,
+      nombre: $("productName").value.trim(),
+      subcategoria: $("productSubcategory").value.trim() || null,
+      descripcion: $("productDescription").value.trim() || null,
+      ingredientes: $("productIngredients").value.trim() || null,
+      precio: Number($("productPrice").value),
+      moneda: "USD",
+      disponible: $("productAvailable").checked,
+      orden: Number($("productOrder").value || 0)
+    };
+
+    if (!payload.nombre) throw new Error("Ingresá el nombre del producto.");
+    if (!payload.categoria_id) throw new Error("Seleccioná una categoría.");
+    if (!Number.isFinite(payload.precio) || payload.precio < 0)
+      throw new Error("Ingresá un precio válido.");
+
+    // 4. Guardar producto
+    let result;
+
+    if (id) {
+      result = await db.from(TABLES.products)
+        .update(payload).eq("id", id).select().single();
+    } else {
+      result = await db.from(TABLES.products)
+        .insert(payload).select().single();
+    }
+
+    if (result.error) throw result.error;
+
+    // 5. Cargar fotografía si existe
+    const file = $("productPhoto").files[0];
+
+    if (file) {
       try {
-        const id = $("productId").value;
-        const payload = {
-          categoria_id: $("productCategory").value,
-          nombre: $("productName").value.trim(),
-          subcategoria: $("productSubcategory").value.trim() || null,
-          descripcion: $("productDescription").value.trim() || null,
-          ingredientes: $("productIngredients").value.trim() || null,
-          precio: Number($("productPrice").value),
-          moneda: "USD",
-          disponible: $("productAvailable").checked,
-          orden: Number($("productOrder").value || 0)
-        };
-        if (!payload.nombre) throw new Error("Ingresá el nombre del producto.");
-        if (!payload.categoria_id) throw new Error("Seleccioná una categoría.");
-        if (!Number.isFinite(payload.precio) || payload.precio < 0) throw new Error("Ingresá un precio válido.");
-        let result;
-        if (id) result = await db.from(TABLES.products).update(payload).eq("id", id).select().single();
-        else result = await db.from(TABLES.products).insert(payload).select().single();
-        if (result.error) throw result.error;
-        const file = $("productPhoto").files[0];
-        if (file) {
-          try {
-            await uploadProductPhoto(result.data.id, file);
-          } catch (imageError) {
-            console.error("Error fotografía:", imageError);
-            setAdminStatus("Producto guardado. Atención: " + imageError.message, true);
-          }
-        }
-        resetProductForm();
-        await loadMenu();
-        renderAdminProducts();
-        if (!file) setAdminStatus("Producto guardado correctamente.");
-        else if (!$("adminStatus").textContent.startsWith("Producto guardado. Atención:")) setAdminStatus("Producto y fotografía guardados correctamente.");
-      } catch (error) {
-        console.error(error);
-        setAdminStatus(error.message || "No se pudo guardar el producto. Revisá las políticas RLS.", true);
-      } finally {
-        $("saveProductBtn").disabled = false;
+        await uploadProductPhoto(result.data.id, file);
+      } catch (imageError) {
+        console.error("Error fotografía:", imageError);
+        setAdminStatus("Producto guardado. Atención: " + imageError.message, true);
       }
     }
+
+    resetProductForm();
+    await loadMenu();
+    renderAdminProducts();
+
+    if (!file) setAdminStatus("Producto guardado correctamente.");
+    else if (!$("adminStatus").textContent.startsWith("Producto guardado. Atención:"))
+      setAdminStatus("Producto y fotografía guardados correctamente.");
+
+  } catch (error) {
+    console.error("Error al guardar:", error);
+    setAdminStatus(error.message || "No se pudo guardar el producto. Revisá las políticas RLS.", true);
+  } finally {
+    $("saveProductBtn").disabled = false;
+  }
+}
+
     async function deleteProduct(product) {
       if (!confirm(`¿Eliminar «${productName(product)}»? Esta acción no se puede deshacer.`)) return;
       setAdminStatus("Eliminando producto...");
