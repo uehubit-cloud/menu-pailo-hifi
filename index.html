@@ -21,9 +21,8 @@
     body { margin: 0; background: var(--marfil); color: var(--texto); }
     button, input, textarea, select { font: inherit; }
     button { cursor: pointer; }
-    .site-header { background: var(--bordo); color: var(--blanco); text-align: center; padding: 28px 18px 24px; }
-    .brand { margin: 0; font-size: clamp(2rem, 8vw, 3.1rem); letter-spacing: .13em; font-weight: 700; }
-    .brand-sub { margin: 5px 0 0; font-size: .76rem; letter-spacing: .42em; }
+    .site-header { background: var(--marfil); color: var(--texto); text-align: center; padding: 22px 18px 20px; border-bottom: 1px solid var(--line); }
+    .brand-logo { display: block; width: min(72vw, 340px); max-height: 170px; height: auto; object-fit: contain; margin: 0 auto; }
     .intro { max-width: 760px; margin: 0 auto; padding: 28px 20px 18px; text-align: center; }
     .eyebrow { color: var(--bordo); font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     .intro h1 { margin: 9px 0 8px; font-size: clamp(1.65rem, 5vw, 2.25rem); font-weight: 600; }
@@ -89,7 +88,8 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @media (min-width: 700px) {
-      .site-header { padding: 34px 20px 29px; }
+      .site-header { padding: 26px 20px 22px; }
+      .brand-logo { width: min(48vw, 360px); max-height: 180px; }
       .category-nav { justify-content: center; }
       main { padding-top: 30px; }
       .menu-list { grid-template-columns: 1fr 1fr; align-items: start; }
@@ -103,8 +103,7 @@
 </head>
 <body>
   <header class="site-header">
-    <p class="brand">PAÏLO</p>
-    <p class="brand-sub">HIFI</p>
+    <img class="brand-logo" src="./logo-pailo.png" alt="PAÏLO Hifi">
   </header>
 
   <section class="intro">
