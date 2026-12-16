@@ -188,6 +188,20 @@
       gap: 10px;
     }
 
+    .subcategory-heading {
+      grid-column: 1 / -1;
+      margin: 20px 2px 2px;
+      padding: 0 0 9px;
+      border-bottom: 1px solid var(--line);
+      color: var(--bordo);
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .subcategory-heading:first-child { margin-top: 4px; }
+
     .dish-card {
       width: 100%;
       display: grid;
@@ -967,6 +981,18 @@
       if (current) select.value = current;
     }
 
+    function normalizedSubcategory(product) {
+      const value = String(firstValue(product, ["subcategoria", "sub_category"]) || "").trim();
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+    }
+
+    function isSushiCategory(category) {
+      if (!category) return false;
+      const slug = String(firstValue(category, ["slug"]) || "").toLocaleLowerCase("es");
+      const name = String(categoryName(category)).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+      return slug.includes("sushi") || name.includes("sushi");
+    }
+
     function renderProducts() {
       const products = state.products.filter(product =>
         String(categoryIdOf(product)) === String(state.activeCategoryId) &&
@@ -992,6 +1018,37 @@
           "Próximamente",
           "Estamos actualizando esta sección. Volvé a consultar pronto."
         );
+        return;
+      }
+
+      // En SUSHI, agrupa visualmente los productos según el campo Subcategoría.
+      if (isSushiCategory(category) && products.some(product => normalizedSubcategory(product))) {
+        const groups = new Map();
+        products.forEach(product => {
+          const raw = String(firstValue(product, ["subcategoria", "sub_category"]) || "").trim();
+          const key = normalizedSubcategory(product) || "otros";
+          if (!groups.has(key)) groups.set(key, { label: raw || "Otros", products: [] });
+          groups.get(key).products.push(product);
+        });
+
+        const preferredOrder = ["rollos clasicos", "rollos especiales"];
+        const orderedGroups = [...groups.entries()].sort(([keyA, groupA], [keyB, groupB]) => {
+          const indexA = preferredOrder.indexOf(keyA);
+          const indexB = preferredOrder.indexOf(keyB);
+          const rankA = indexA === -1 ? 2 : indexA;
+          const rankB = indexB === -1 ? 2 : indexB;
+          return rankA - rankB || groupA.label.localeCompare(groupB.label, "es");
+        });
+
+        orderedGroups.forEach(([, group]) => {
+          const heading = document.createElement("h3");
+          heading.className = "subcategory-heading";
+          const normalizedLabel = group.label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+          heading.textContent = normalizedLabel === "rollos clasicos" ? "ROLLOS CLÁSICOS" :
+            normalizedLabel === "rollos especiales" ? "ROLLOS ESPECIALES" : group.label;
+          list.append(heading);
+          group.products.forEach(product => list.append(createDishCard(product)));
+        });
         return;
       }
 
