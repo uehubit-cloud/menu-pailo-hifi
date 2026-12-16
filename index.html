@@ -828,7 +828,7 @@
       // Se muestra el importe sin símbolo ni código de moneda.
       try {
         return new Intl.NumberFormat("es-AR", {
-          minimumFractionDigits: 0,
+          minimumFractionDigits: 2,
           maximumFractionDigits: 2
         }).format(value);
       } catch {
